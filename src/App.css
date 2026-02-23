@@ -39,6 +39,7 @@ header h1 {
   font-weight: 800;
   background: linear-gradient(to right, #6366f1, #a855f7);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
   margin-bottom: 12px;
 }
@@ -571,4 +572,45 @@ footer {
   color: var(--text-muted);
   padding-top: 100px;
   font-style: italic;
+}
+
+/* Language Selector */
+.language-selector {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-card);
+  padding: 8px 16px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+  z-index: 1000;
+  backdrop-filter: blur(8px);
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.language-selector button {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.2s;
+  padding: 4px;
+  font-size: 0.9rem;
+}
+
+.language-selector button:hover,
+.language-selector button.active {
+  color: var(--primary);
+}
+
+.language-selector span {
+  color: var(--border);
 }

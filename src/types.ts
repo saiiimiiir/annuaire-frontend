@@ -1,7 +1,10 @@
 export interface Tool {
   _id?: string;
   name: string;
-  description: string;
+  description: {
+    fr: string;
+    en: string;
+  };
   url: string;
   category: 'text' | 'image' | 'video' | 'code' | 'other';
   logoUrl?: string;

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import axios from 'axios';
 import { 
   ArrowLeft, 
@@ -34,6 +35,7 @@ const categoryMap = {
 };
 
 const ToolDetail: React.FC = () => {
+  const { t, i18n } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [tool, setTool] = useState<Tool | null>(null);
@@ -116,15 +118,15 @@ const ToolDetail: React.FC = () => {
   return (
     <div className="detail-page">
       <button className="back-btn" onClick={() => navigate(-1)}>
-        <ArrowLeft size={20} /> Back
+        <ArrowLeft size={20} /> {t('back_home', 'Back')}
       </button>
 
       <div className="detail-container">
         <div className="detail-header">
           <div className="title-section">
-            <div className={`detail-category-badge ${cat.class}`}>{cat.label}</div>
+            <div className={`detail-category-badge ${cat.class}`}>{t(`categories.${tool.category}` as any, cat.label)}</div>
             <h1>{tool.name}</h1>
-            <p className="company-name"><Building2 size={16} /> Created by {tool.company}</p>
+            <p className="company-name"><Building2 size={16} /> {t('created_by', 'Created by')} {tool.company}</p>
           </div>
           <button 
             className={`detail-fav-btn ${isFav ? 'active' : ''}`}
@@ -137,29 +139,29 @@ const ToolDetail: React.FC = () => {
         <div className="detail-content">
           <div className="main-info">
             <section>
-              <h2>Description</h2>
-              <p>{tool.description}</p>
+              <h2>{t('tool.description')}</h2>
+              <p>{tool.description[i18n.language as 'en'|'fr'] || tool.description.en}</p>
             </section>
 
             <div className="info-grid">
               <div className="info-item">
                 <Tag size={20} />
                 <div>
-                  <small>Pricing</small>
+                  <small>{t('tool.pricing', 'Pricing')}</small>
                   <strong>{tool.pricing}</strong>
                 </div>
               </div>
               <div className="info-item">
                 <History size={20} />
                 <div>
-                  <small>Version</small>
+                  <small>{t('tool.version', 'Version')}</small>
                   <strong>{tool.version}</strong>
                 </div>
               </div>
               <div className="info-item">
                 <TrendingUp size={20} />
                 <div>
-                  <small>Total Visits</small>
+                  <small>{t('total_visits', 'Total Visits')}</small>
                   <strong>{totalClicks}</strong>
                 </div>
               </div>
@@ -168,7 +170,7 @@ const ToolDetail: React.FC = () => {
             <section className="chart-section">
               <div className="section-header">
                 <BarChart3 size={20} />
-                <h2>Activity (Last 7 days)</h2>
+                <h2>{t('activity_chart', 'Activity (Last 7 days)')}</h2>
               </div>
               <div className="chart-wrapper">
                 {chartData.length > 0 ? (
@@ -202,7 +204,7 @@ const ToolDetail: React.FC = () => {
                     </BarChart>
                   </ResponsiveContainer>
                 ) : (
-                  <p className="no-data">No statistics yet for this tool.</p>
+                  <p className="no-data">{t('no_stats', 'No statistics yet for this tool.')}</p>
                 )}
               </div>
             </section>
@@ -216,7 +218,7 @@ const ToolDetail: React.FC = () => {
               className="primary-btn"
               onClick={trackClick}
             >
-              Visit Official Website <ExternalLink size={20} />
+              {t('tool.visit', 'Visit Official Website')} <ExternalLink size={20} />
             </a>
           </div>
         </div>

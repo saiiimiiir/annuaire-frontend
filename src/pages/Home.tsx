@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import axios from 'axios';
 import { 
   ExternalLink, 
@@ -27,7 +27,7 @@ const categoryMap = {
 };
 
 const Home: React.FC = () => {
-  const navigate = useNavigate();
+  const { t, i18n } = useTranslation();
   const [tools, setTools] = useState<Tool[]>([]);
   const [filteredTools, setFilteredTools] = useState<Tool[]>([]);
   const [loading, setLoading] = useState(true);
@@ -38,10 +38,10 @@ const Home: React.FC = () => {
   const [sortBy, setSortBy] = useState<'name' | 'popularity'>('name');
 
   useEffect(() => {
-    document.title = "AI Directory - Best Artificial Intelligence Tools Directory";
+    document.title = t('title', 'AI Directory - Best Artificial Intelligence Tools Directory');
     const metaDescription = document.querySelector('meta[name="description"]');
     if (metaDescription) {
-      metaDescription.setAttribute('content', "Discover AI Directory, the best directory to find, compare and organize the best Artificial Intelligence tools (ChatGPT, Midjourney, etc.) for text, image, video and code.");
+      metaDescription.setAttribute('content', t('subtitle', "Discover AI Directory, the best directory to find, compare and organize the best Artificial Intelligence tools."));
     }
 
     fetchTools();
@@ -51,7 +51,7 @@ const Home: React.FC = () => {
     } catch (e) {
       console.error('Error loading favorites:', e);
     }
-  }, []);
+  }, [t]);
 
   const fetchTools = async () => {
     setLoading(true);
@@ -92,10 +92,10 @@ const Home: React.FC = () => {
 
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
-      result = result.filter(tool => 
-        tool.name.toLowerCase().includes(query) ||
-        tool.description.toLowerCase().includes(query)
-      );
+      result = result.filter(tool => {
+        const desc = tool.description[i18n.language as 'en'|'fr'] || tool.description.en || '';
+        return tool.name.toLowerCase().includes(query) || desc.toLowerCase().includes(query);
+      });
     }
 
     if (sortBy === 'popularity') {
@@ -105,24 +105,21 @@ const Home: React.FC = () => {
     }
 
     setFilteredTools(result);
-  }, [activeCategory, searchQuery, tools, favorites, sortBy]);
+  }, [activeCategory, searchQuery, tools, favorites, sortBy, i18n.language]);
 
   return (
     <div className="home-page">
       <header className="hero-section">
-        <h1>The Ultimate Artificial Intelligence Tools Directory</h1>
+        <h1>{t('title')}</h1>
         <p className="hero-subtitle">
-          Discover, compare and organize the best AI solutions to boost your productivity. 
-          From text generation with ChatGPT to image creation via Midjourney, find the perfect tool for your needs.
+          {t('subtitle')}
         </p>
       </header>
 
       <section className="seo-intro" style={{ maxWidth: '800px', margin: '0 auto 2rem', textAlign: 'center', padding: '0 1rem' }}>
-        <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: 'var(--text-main)' }}>Find the right AI for your project</h2>
+        <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: 'var(--text-main)' }}>{t('hero_h2', 'Find the right AI for your project')}</h2>
         <p style={{ color: 'var(--text-muted)', lineHeight: '1.6' }}>
-          Our directory lists the most powerful Artificial Intelligence tools on the market, categorized by: 
-          <strong> Text, Image, Video, Code and Audio</strong>. Whether you are a developer, content creator or creative, 
-          optimize your workflow with AI automation and generation.
+          {t('hero_desc', 'Our directory lists the most powerful Artificial Intelligence tools on the market...')}
         </p>
       </section>
 
@@ -131,7 +128,7 @@ const Home: React.FC = () => {
           <Search size={20} />
           <input 
             type="text" 
-            placeholder="Search for a tool..." 
+            placeholder={t('search_placeholder')} 
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -142,13 +139,13 @@ const Home: React.FC = () => {
             className={`filter-btn ${activeCategory === 'all' ? 'active' : ''}`}
             onClick={() => setActiveCategory('all')}
           >
-            All
+            {t('categories.all')}
           </button>
           <button 
             className={`filter-btn ${activeCategory === 'favorites' ? 'active' : ''}`}
             onClick={() => setActiveCategory('favorites')}
           >
-            <Heart size={16} fill={activeCategory === 'favorites' ? 'currentColor' : 'none'} /> Favorites
+            <Heart size={16} fill={activeCategory === 'favorites' ? 'currentColor' : 'none'} /> {t('categories.favorites', 'Favorites')}
           </button>
           {Object.entries(categoryMap).map(([key, value]) => (
             <button 
@@ -156,16 +153,16 @@ const Home: React.FC = () => {
               className={`filter-btn ${activeCategory === key ? 'active' : ''}`}
               onClick={() => setActiveCategory(key)}
             >
-              {value.label}
+              {t(`categories.${key}` as any, value.label)}
             </button>
           ))}
         </div>
 
         <div className="sort-container">
-          <span className="sort-label">Sort by:</span>
+          <span className="sort-label">{t('sort_by', 'Sort by:')}</span>
           <select value={sortBy} onChange={(e) => setSortBy(e.target.value as any)}>
-            <option value="name">Name (A-Z)</option>
-            <option value="popularity">Popularity (Clicks)</option>
+            <option value="name">{t('sort_name', 'Name (A-Z)')}</option>
+            <option value="popularity">{t('sort_popularity', 'Popularity')}</option>
           </select>
           <button className="refresh-btn" onClick={fetchTools} title="Refresh">
             <RefreshCw size={18} className={loading ? 'spinning' : ''} />
@@ -204,13 +201,13 @@ const Home: React.FC = () => {
                     </div>
                     <h3>{tool.name}</h3>
                   </div>
-                  <p>{tool.description}</p>
+                  <p>{tool.description[i18n.language as 'en'|'fr'] || tool.description.en}</p>
                   <div className="popularity-badge">
-                    <TrendingUp size={12} /> {getStats(tool)} clicks
+                    <TrendingUp size={12} /> {getStats(tool)} {t('clicks', 'clicks')}
                   </div>
                   <div className="card-footer">
-                    <span className={`badge ${cat.class}`}>{cat.label}</span>
-                    <span className="view-details">Details <ExternalLink size={14} /></span>
+                    <span className={`badge ${cat.class}`}>{t(`categories.${tool.category}` as any, cat.label)}</span>
+                    <span className="view-details">{t('tool.discover')} <ExternalLink size={14} /></span>
                   </div>
                 </div>
               );
