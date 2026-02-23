@@ -43,18 +43,18 @@ const ToolDetail: React.FC = () => {
 
   useEffect(() => {
     const fetchTool = async () => {
+      if (!id) return;
       try {
-        const response = await axios.get(API_BASE);
-        const found = response.data.find((t: Tool) => t._id === id);
-        if (found) {
-          setTool(found);
-          const savedFavs = JSON.parse(localStorage.getItem('fav_tools') || '[]');
-          setIsFav(savedFavs.includes(id));
-        } else {
+        const response = await axios.get(`${API_BASE}/${id}`);
+        setTool(response.data);
+        const savedFavs = JSON.parse(localStorage.getItem('fav_tools') || '[]');
+        setIsFav(savedFavs.includes(id));
+      } catch (err: any) {
+        if (err.response && err.response.status === 404) {
           setError("Outil non trouvé.");
+        } else {
+          setError("Erreur lors du chargement des détails.");
         }
-      } catch (err) {
-        setError("Erreur lors du chargement des détails.");
       } finally {
         setLoading(false);
       }
@@ -63,6 +63,7 @@ const ToolDetail: React.FC = () => {
   }, [id]);
 
   const toggleFavorite = () => {
+    if (!id) return;
     const savedFavs = JSON.parse(localStorage.getItem('fav_tools') || '[]');
     let newFavs;
     if (savedFavs.includes(id)) {
@@ -106,8 +107,8 @@ const ToolDetail: React.FC = () => {
 
   return (
     <div className="detail-page">
-      <button className="back-btn" onClick={() => window.close()}>
-        <ArrowLeft size={20} /> Fermer l'onglet
+      <button className="back-btn" onClick={() => navigate(-1)}>
+        <ArrowLeft size={20} /> Retour
       </button>
 
       <div className="detail-container">
