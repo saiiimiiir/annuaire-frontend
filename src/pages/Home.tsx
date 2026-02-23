@@ -19,11 +19,11 @@ import { Tool } from '../types';
 const API_BASE = `${process.env.REACT_APP_API_URL || 'http://localhost:5000/api'}/tools`;
 
 const categoryMap = {
-  text: { label: 'Texte', icon: <MessageSquare size={20} />, class: 'text-bg' },
+  text: { label: 'Text', icon: <MessageSquare size={20} />, class: 'text-bg' },
   image: { label: 'Image', icon: <ImageIcon size={20} />, class: 'image-bg' },
-  video: { label: 'Vidéo', icon: <Video size={20} />, class: 'video-bg' },
+  video: { label: 'Video', icon: <Video size={20} />, class: 'video-bg' },
   code: { label: 'Code', icon: <CodeIcon size={20} />, class: 'code-bg' },
-  other: { label: 'Autre', icon: <Layers size={20} />, class: 'other-bg' },
+  other: { label: 'Other', icon: <Layers size={20} />, class: 'other-bg' },
 };
 
 const Home: React.FC = () => {
@@ -38,6 +38,12 @@ const Home: React.FC = () => {
   const [sortBy, setSortBy] = useState<'name' | 'popularity'>('name');
 
   useEffect(() => {
+    document.title = "AI Directory - Best Artificial Intelligence Tools Directory";
+    const metaDescription = document.querySelector('meta[name="description"]');
+    if (metaDescription) {
+      metaDescription.setAttribute('content', "Discover AI Directory, the best directory to find, compare and organize the best Artificial Intelligence tools (ChatGPT, Midjourney, etc.) for text, image, video and code.");
+    }
+
     fetchTools();
     try {
       const savedFavs = localStorage.getItem('fav_tools');
@@ -56,7 +62,7 @@ const Home: React.FC = () => {
       setLoading(false);
     } catch (error: any) {
       console.error('Error fetching tools:', error);
-      setError("Impossible de se connecter au serveur.");
+      setError("Unable to connect to the server.");
       setLoading(false);
     }
   };
@@ -103,17 +109,29 @@ const Home: React.FC = () => {
 
   return (
     <div className="home-page">
-      <header>
-        <h1>AI Directory</h1>
-        <p>Découvrez et organisez les meilleurs outils d'IA</p>
+      <header className="hero-section">
+        <h1>The Ultimate Artificial Intelligence Tools Directory</h1>
+        <p className="hero-subtitle">
+          Discover, compare and organize the best AI solutions to boost your productivity. 
+          From text generation with ChatGPT to image creation via Midjourney, find the perfect tool for your needs.
+        </p>
       </header>
+
+      <section className="seo-intro" style={{ maxWidth: '800px', margin: '0 auto 2rem', textAlign: 'center', padding: '0 1rem' }}>
+        <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: 'var(--text-main)' }}>Find the right AI for your project</h2>
+        <p style={{ color: 'var(--text-muted)', lineHeight: '1.6' }}>
+          Our directory lists the most powerful Artificial Intelligence tools on the market, categorized by: 
+          <strong> Text, Image, Video, Code and Audio</strong>. Whether you are a developer, content creator or creative, 
+          optimize your workflow with AI automation and generation.
+        </p>
+      </section>
 
       <div className="controls">
         <div className="search-bar">
           <Search size={20} />
           <input 
             type="text" 
-            placeholder="Rechercher un outil..." 
+            placeholder="Search for a tool..." 
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -124,13 +142,13 @@ const Home: React.FC = () => {
             className={`filter-btn ${activeCategory === 'all' ? 'active' : ''}`}
             onClick={() => setActiveCategory('all')}
           >
-            Tous
+            All
           </button>
           <button 
             className={`filter-btn ${activeCategory === 'favorites' ? 'active' : ''}`}
             onClick={() => setActiveCategory('favorites')}
           >
-            <Heart size={16} fill={activeCategory === 'favorites' ? 'currentColor' : 'none'} /> Favoris
+            <Heart size={16} fill={activeCategory === 'favorites' ? 'currentColor' : 'none'} /> Favorites
           </button>
           {Object.entries(categoryMap).map(([key, value]) => (
             <button 
@@ -144,12 +162,12 @@ const Home: React.FC = () => {
         </div>
 
         <div className="sort-container">
-          <span className="sort-label">Trier par :</span>
+          <span className="sort-label">Sort by:</span>
           <select value={sortBy} onChange={(e) => setSortBy(e.target.value as any)}>
-            <option value="name">Nom (A-Z)</option>
-            <option value="popularity">Popularité (Clics)</option>
+            <option value="name">Name (A-Z)</option>
+            <option value="popularity">Popularity (Clicks)</option>
           </select>
-          <button className="refresh-btn" onClick={fetchTools} title="Actualiser">
+          <button className="refresh-btn" onClick={fetchTools} title="Refresh">
             <RefreshCw size={18} className={loading ? 'spinning' : ''} />
           </button>
         </div>
@@ -159,13 +177,13 @@ const Home: React.FC = () => {
         {loading ? (
           <div className="loading-container">
             <div className="spinner"></div>
-            <p>Initialisation des ressources...</p>
+            <p>Initializing resources...</p>
           </div>
         ) : error ? (
           <div className="error-container">
             <AlertCircle size={48} color="#ef4444" />
             <p>{error}</p>
-            <button className="retry-btn" onClick={fetchTools}>Réessayer</button>
+            <button className="retry-btn" onClick={fetchTools}>Retry</button>
           </div>
         ) : (
           <div className="tool-grid">
@@ -188,11 +206,11 @@ const Home: React.FC = () => {
                   </div>
                   <p>{tool.description}</p>
                   <div className="popularity-badge">
-                    <TrendingUp size={12} /> {getStats(tool)} clics
+                    <TrendingUp size={12} /> {getStats(tool)} clicks
                   </div>
                   <div className="card-footer">
                     <span className={`badge ${cat.class}`}>{cat.label}</span>
-                    <span className="view-details">Détails <ExternalLink size={14} /></span>
+                    <span className="view-details">Details <ExternalLink size={14} /></span>
                   </div>
                 </div>
               );

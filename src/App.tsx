@@ -17,8 +17,8 @@ function App() {
         <footer>
           <div className="footer-content">
             <div className="footer-section">
-              <h4>À propos</h4>
-              <p>AI Directory est votre compagnon pour naviguer dans l'écosystème IA en constante évolution.</p>
+              <h4>About</h4>
+              <p>AI Directory is your companion for navigating the ever-evolving AI ecosystem.</p>
             </div>
             <div className="footer-section">
               <h4>Contact</h4>
@@ -30,7 +30,7 @@ function App() {
             </div>
           </div>
           <div className="footer-bottom">
-            <p>&copy; 2026 Monsieur. Tous droits réservés.</p>
+            <p>&copy; 2026 Monsieur. All rights reserved.</p>
           </div>
         </footer>
       </div>

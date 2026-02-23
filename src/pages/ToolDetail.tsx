@@ -26,11 +26,11 @@ import { Tool } from '../types';
 const API_BASE = `${process.env.REACT_APP_API_URL || 'http://localhost:5000/api'}/tools`;
 
 const categoryMap = {
-  text: { label: 'Texte', class: 'text-bg' },
+  text: { label: 'Text', class: 'text-bg' },
   image: { label: 'Image', class: 'image-bg' },
-  video: { label: 'Vidéo', class: 'video-bg' },
+  video: { label: 'Video', class: 'video-bg' },
   code: { label: 'Code', class: 'code-bg' },
-  other: { label: 'Autre', class: 'other-bg' },
+  other: { label: 'Other', class: 'other-bg' },
 };
 
 const ToolDetail: React.FC = () => {
@@ -47,13 +47,21 @@ const ToolDetail: React.FC = () => {
       try {
         const response = await axios.get(`${API_BASE}/${id}`);
         setTool(response.data);
+        
+        // Update SEO metadata
+        document.title = `${response.data.name} - Reviews, Details and Access | AI Directory`;
+        const metaDescription = document.querySelector('meta[name="description"]');
+        if (metaDescription) {
+          metaDescription.setAttribute('content', `Discover ${response.data.name}, an AI tool by ${response.data.company}. View its detailed description, pricing and statistics on AI Directory.`);
+        }
+
         const savedFavs = JSON.parse(localStorage.getItem('fav_tools') || '[]');
         setIsFav(savedFavs.includes(id));
       } catch (err: any) {
         if (err.response && err.response.status === 404) {
-          setError("Outil non trouvé.");
+          setError("Tool not found.");
         } else {
-          setError("Erreur lors du chargement des détails.");
+          setError("Error loading details.");
         }
       } finally {
         setLoading(false);
@@ -86,7 +94,7 @@ const ToolDetail: React.FC = () => {
   };
 
   if (loading) return <div className="loading-container"><div className="spinner"></div></div>;
-  if (error || !tool) return <div className="error-container"><p>{error || "Outil introuvable."}</p><button onClick={() => navigate('/')}>Retour</button></div>;
+  if (error || !tool) return <div className="error-container"><p>{error || "Tool not found."}</p><button onClick={() => navigate('/')}>Back</button></div>;
 
   const cat = categoryMap[tool.category as keyof typeof categoryMap] || categoryMap.other;
   const totalClicks = tool.clickStats ? tool.clickStats.reduce((acc, curr) => acc + (curr.count || 0), 0) : 0;
@@ -94,8 +102,8 @@ const ToolDetail: React.FC = () => {
   // Format data for Recharts
   const chartData = (tool.clickStats || [])
     .map(stat => ({
-      date: new Date(stat.date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }),
-      clics: stat.count
+      date: new Date(stat.date).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit' }),
+      clicks: stat.count
     }))
     .sort((a, b) => {
       const [dayA, monthA] = a.date.split('/').map(Number);
@@ -108,7 +116,7 @@ const ToolDetail: React.FC = () => {
   return (
     <div className="detail-page">
       <button className="back-btn" onClick={() => navigate(-1)}>
-        <ArrowLeft size={20} /> Retour
+        <ArrowLeft size={20} /> Back
       </button>
 
       <div className="detail-container">
@@ -116,7 +124,7 @@ const ToolDetail: React.FC = () => {
           <div className="title-section">
             <div className={`detail-category-badge ${cat.class}`}>{cat.label}</div>
             <h1>{tool.name}</h1>
-            <p className="company-name"><Building2 size={16} /> Créé par {tool.company}</p>
+            <p className="company-name"><Building2 size={16} /> Created by {tool.company}</p>
           </div>
           <button 
             className={`detail-fav-btn ${isFav ? 'active' : ''}`}
@@ -137,7 +145,7 @@ const ToolDetail: React.FC = () => {
               <div className="info-item">
                 <Tag size={20} />
                 <div>
-                  <small>Prix</small>
+                  <small>Pricing</small>
                   <strong>{tool.pricing}</strong>
                 </div>
               </div>
@@ -151,7 +159,7 @@ const ToolDetail: React.FC = () => {
               <div className="info-item">
                 <TrendingUp size={20} />
                 <div>
-                  <small>Total Visites</small>
+                  <small>Total Visits</small>
                   <strong>{totalClicks}</strong>
                 </div>
               </div>
@@ -160,7 +168,7 @@ const ToolDetail: React.FC = () => {
             <section className="chart-section">
               <div className="section-header">
                 <BarChart3 size={20} />
-                <h2>Activité (7 derniers jours)</h2>
+                <h2>Activity (Last 7 days)</h2>
               </div>
               <div className="chart-wrapper">
                 {chartData.length > 0 ? (
@@ -186,7 +194,7 @@ const ToolDetail: React.FC = () => {
                           boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' 
                         }}
                       />
-                      <Bar dataKey="clics" radius={[4, 4, 0, 0]}>
+                      <Bar dataKey="clicks" radius={[4, 4, 0, 0]}>
                         {chartData.map((entry, index) => (
                           <Cell key={`cell-${index}`} fill={index === chartData.length - 1 ? '#6366f1' : '#a5b4fc'} />
                         ))}
@@ -194,7 +202,7 @@ const ToolDetail: React.FC = () => {
                     </BarChart>
                   </ResponsiveContainer>
                 ) : (
-                  <p className="no-data">Pas encore de statistiques pour cet outil.</p>
+                  <p className="no-data">No statistics yet for this tool.</p>
                 )}
               </div>
             </section>
@@ -208,7 +216,7 @@ const ToolDetail: React.FC = () => {
               className="primary-btn"
               onClick={trackClick}
             >
-              Accéder au site officiel <ExternalLink size={20} />
+              Visit Official Website <ExternalLink size={20} />
             </a>
           </div>
         </div>
