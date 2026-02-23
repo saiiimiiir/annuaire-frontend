@@ -1,0 +1,219 @@
+import React, { useEffect, useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import { 
+  ArrowLeft, 
+  ExternalLink, 
+  Building2, 
+  Tag, 
+  History,
+  TrendingUp,
+  Heart,
+  BarChart3
+} from 'lucide-react';
+import { 
+  BarChart, 
+  Bar, 
+  XAxis, 
+  YAxis, 
+  CartesianGrid, 
+  Tooltip, 
+  ResponsiveContainer,
+  Cell
+} from 'recharts';
+import { Tool } from '../types';
+
+const API_BASE = `http://localhost:5000/api/tools`;
+
+const categoryMap = {
+  text: { label: 'Texte', class: 'text-bg' },
+  image: { label: 'Image', class: 'image-bg' },
+  video: { label: 'Vidéo', class: 'video-bg' },
+  code: { label: 'Code', class: 'code-bg' },
+  other: { label: 'Autre', class: 'other-bg' },
+};
+
+const ToolDetail: React.FC = () => {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const [tool, setTool] = useState<Tool | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [isFav, setIsFav] = useState(false);
+
+  useEffect(() => {
+    const fetchTool = async () => {
+      try {
+        const response = await axios.get(API_BASE);
+        const found = response.data.find((t: Tool) => t._id === id);
+        if (found) {
+          setTool(found);
+          const savedFavs = JSON.parse(localStorage.getItem('fav_tools') || '[]');
+          setIsFav(savedFavs.includes(id));
+        } else {
+          setError("Outil non trouvé.");
+        }
+      } catch (err) {
+        setError("Erreur lors du chargement des détails.");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchTool();
+  }, [id]);
+
+  const toggleFavorite = () => {
+    const savedFavs = JSON.parse(localStorage.getItem('fav_tools') || '[]');
+    let newFavs;
+    if (savedFavs.includes(id)) {
+      newFavs = savedFavs.filter((f: string) => f !== id);
+      setIsFav(false);
+    } else {
+      newFavs = [...savedFavs, id];
+      setIsFav(true);
+    }
+    localStorage.setItem('fav_tools', JSON.stringify(newFavs));
+  };
+
+  const trackClick = async () => {
+    if (!id) return;
+    try {
+      await axios.post(`${API_BASE}/${id}/click`);
+    } catch (error) {
+      console.error('Error tracking click:', error);
+    }
+  };
+
+  if (loading) return <div className="loading-container"><div className="spinner"></div></div>;
+  if (error || !tool) return <div className="error-container"><p>{error || "Outil introuvable."}</p><button onClick={() => navigate('/')}>Retour</button></div>;
+
+  const cat = categoryMap[tool.category as keyof typeof categoryMap] || categoryMap.other;
+  const totalClicks = tool.clickStats ? tool.clickStats.reduce((acc, curr) => acc + (curr.count || 0), 0) : 0;
+
+  // Format data for Recharts
+  const chartData = (tool.clickStats || [])
+    .map(stat => ({
+      date: new Date(stat.date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }),
+      clics: stat.count
+    }))
+    .sort((a, b) => {
+      const [dayA, monthA] = a.date.split('/').map(Number);
+      const [dayB, monthB] = b.date.split('/').map(Number);
+      return monthA !== monthB ? monthA - monthB : dayA - dayB;
+    })
+    // Take last 7 days for visibility
+    .slice(-7);
+
+  return (
+    <div className="detail-page">
+      <button className="back-btn" onClick={() => window.close()}>
+        <ArrowLeft size={20} /> Fermer l'onglet
+      </button>
+
+      <div className="detail-container">
+        <div className="detail-header">
+          <div className="title-section">
+            <div className={`detail-category-badge ${cat.class}`}>{cat.label}</div>
+            <h1>{tool.name}</h1>
+            <p className="company-name"><Building2 size={16} /> Créé par {tool.company}</p>
+          </div>
+          <button 
+            className={`detail-fav-btn ${isFav ? 'active' : ''}`}
+            onClick={toggleFavorite}
+          >
+            <Heart size={24} fill={isFav ? '#ef4444' : 'none'} />
+          </button>
+        </div>
+
+        <div className="detail-content">
+          <div className="main-info">
+            <section>
+              <h2>Description</h2>
+              <p>{tool.description}</p>
+            </section>
+
+            <div className="info-grid">
+              <div className="info-item">
+                <Tag size={20} />
+                <div>
+                  <small>Prix</small>
+                  <strong>{tool.pricing}</strong>
+                </div>
+              </div>
+              <div className="info-item">
+                <History size={20} />
+                <div>
+                  <small>Version</small>
+                  <strong>{tool.version}</strong>
+                </div>
+              </div>
+              <div className="info-item">
+                <TrendingUp size={20} />
+                <div>
+                  <small>Total Visites</small>
+                  <strong>{totalClicks}</strong>
+                </div>
+              </div>
+            </div>
+
+            <section className="chart-section">
+              <div className="section-header">
+                <BarChart3 size={20} />
+                <h2>Activité (7 derniers jours)</h2>
+              </div>
+              <div className="chart-wrapper">
+                {chartData.length > 0 ? (
+                  <ResponsiveContainer width="100%" height={250}>
+                    <BarChart data={chartData}>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                      <XAxis 
+                        dataKey="date" 
+                        axisLine={false} 
+                        tickLine={false} 
+                        tick={{ fill: '#64748b', fontSize: 12 }}
+                      />
+                      <YAxis 
+                        axisLine={false} 
+                        tickLine={false} 
+                        tick={{ fill: '#64748b', fontSize: 12 }}
+                      />
+                      <Tooltip 
+                        cursor={{ fill: 'transparent' }}
+                        contentStyle={{ 
+                          borderRadius: '8px', 
+                          border: 'none', 
+                          boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' 
+                        }}
+                      />
+                      <Bar dataKey="clics" radius={[4, 4, 0, 0]}>
+                        {chartData.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={index === chartData.length - 1 ? '#6366f1' : '#a5b4fc'} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <p className="no-data">Pas encore de statistiques pour cet outil.</p>
+                )}
+              </div>
+            </section>
+          </div>
+
+          <div className="action-section">
+            <a 
+              href={tool.url} 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              className="primary-btn"
+              onClick={trackClick}
+            >
+              Accéder au site officiel <ExternalLink size={20} />
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ToolDetail;
