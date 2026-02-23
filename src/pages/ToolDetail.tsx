@@ -34,6 +34,13 @@ const categoryMap = {
   other: { label: 'Other', class: 'other-bg' },
 };
 
+const getToolDesc = (tool: any, lang: string) => {
+  if (!tool?.description) return '';
+  if (typeof tool.description === 'string') return tool.description;
+  const l = (lang || 'en').substring(0, 2);
+  return tool.description[l] || tool.description.en || '';
+};
+
 const ToolDetail: React.FC = () => {
   const { t, i18n } = useTranslation();
   const { id } = useParams<{ id: string }>();
@@ -140,7 +147,7 @@ const ToolDetail: React.FC = () => {
           <div className="main-info">
             <section>
               <h2>{t('tool.description')}</h2>
-              <p>{tool.description[i18n.language as 'en'|'fr'] || tool.description.en}</p>
+              <p>{getToolDesc(tool, i18n.language)}</p>
             </section>
 
             <div className="info-grid">

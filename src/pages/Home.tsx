@@ -26,6 +26,13 @@ const categoryMap = {
   other: { label: 'Other', icon: <Layers size={20} />, class: 'other-bg' },
 };
 
+const getToolDesc = (tool: any, lang: string) => {
+  if (!tool?.description) return '';
+  if (typeof tool.description === 'string') return tool.description;
+  const l = (lang || 'en').substring(0, 2);
+  return tool.description[l] || tool.description.en || '';
+};
+
 const Home: React.FC = () => {
   const { t, i18n } = useTranslation();
   const [tools, setTools] = useState<Tool[]>([]);
@@ -93,8 +100,8 @@ const Home: React.FC = () => {
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
       result = result.filter(tool => {
-        const desc = tool.description[i18n.language as 'en'|'fr'] || tool.description.en || '';
-        return tool.name.toLowerCase().includes(query) || desc.toLowerCase().includes(query);
+        const desc = getToolDesc(tool, i18n.language);
+        return tool.name.toLowerCase().includes(query) || (desc && desc.toLowerCase().includes(query));
       });
     }
 
@@ -201,7 +208,7 @@ const Home: React.FC = () => {
                     </div>
                     <h3>{tool.name}</h3>
                   </div>
-                  <p>{tool.description[i18n.language as 'en'|'fr'] || tool.description.en}</p>
+                  <p>{getToolDesc(tool, i18n.language)}</p>
                   <div className="popularity-badge">
                     <TrendingUp size={12} /> {getStats(tool)} {t('clicks', 'clicks')}
                   </div>
