@@ -23,7 +23,7 @@ import {
 } from 'recharts';
 import { Tool } from '../types';
 
-const API_BASE = `http://localhost:5000/api/tools`;
+const API_BASE = `${process.env.REACT_APP_API_URL || 'http://localhost:5000/api'}/tools`;
 
 const categoryMap = {
   text: { label: 'Texte', class: 'text-bg' },
